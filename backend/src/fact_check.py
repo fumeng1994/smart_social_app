@@ -1,6 +1,6 @@
-from numpy.f2py.auxfuncs import throw_error
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, pipeline
 from flask import request, jsonify
+import os
 
 print(" *** START LOAD: fact_check.py *** ")
 
@@ -22,8 +22,7 @@ def post():
     input_text = data["text"]
     return predict_fact(input_text)
 
-# Define the path to the fine-tuned model
-model_path = "./roberta-base-tuned-2L-true-2_final"
+model_path =  os.getenv("PROJECT_ROOT") + "/backend/model/roberta-base-tuned-2L-true-2_final"
 
 try:
     tokenizer = AutoTokenizer.from_pretrained(model_path)

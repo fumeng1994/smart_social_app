@@ -4,17 +4,17 @@ from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 from flask import request, jsonify
 import json
+import os
+
 
 print(" *** START LOAD: phrase_matching.py *** ")
 
 window_sizes=[2, 3, 4, 5]
 threshold=0.50
 print("Loading sentence-transformer model...")
-# MODEL = SentenceTransformer('all-mpnet-base-v2')
-local_model_path = "all-mpnet-base-v2"
+
+local_model_path =  os.getenv("PROJECT_ROOT") + "/backend/model/all-mpnet-base-v2"
 MODEL = SentenceTransformer(local_model_path)
-
-
 
 print("Model loaded.")
 

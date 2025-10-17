@@ -1,8 +1,7 @@
 /backend/.venv/
 /backend/__pycache__/
-/backend/all-mpnet-base-v2/
-/backend/roberta_large_tuned_pubhealth_3/
-/backend/roberta-base-tuned-2L-true-2_final
+/backend/model/
+__pycache__/
 /frontend/node_modules
 /frontend/.angular/cache
 /frontend/.vscode/*
