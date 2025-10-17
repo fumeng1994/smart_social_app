@@ -1,0 +1,11 @@
+flask
+flask-cors
+tensorflow-cpu
+pillow
+numpy
+sentence-transformers==5.1.1
+opencv-python
+python-dotenv
+datasets==4.0.0
+tf-keras
+vaderSentiment

@@ -1,0 +1,62 @@
+<div style="text-align:center; margin-top:50px">
+
+  <h1>Smart Social Analysis</h1>
+
+  <!-- <input type="file" (change)="onFileSelected($event)" /> -->
+  <br />
+  <br />
+  <div *ngIf="previewUrl">
+    <img [src]="previewUrl" alt="Uploaded image" width="200" />
+  </div>
+
+  <div>
+    <b>Enter text:</b><br /><br>
+    <textarea id="textAreaInput" rows="10" cols="100" [(ngModel)]="userText"
+      placeholder="Type your text here..."></textarea>
+    <br />
+    <br />
+    <button (click)="analyse()">Analyse</button>
+  </div>
+
+  <br />
+  <hr class="custom-line">
+
+  <div *ngIf="extracted">
+    <b>OCR text:</b>
+    <br />
+    <p>{{extracted.text}}</p>
+  </div>
+
+  <div *ngIf="prediction">
+    <b>Cifar10 Classification:</b> {{prediction.class}} ({{prediction.confidence | number:'1.2-2'}})
+    <p>Options: airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck</p>
+  </div>
+
+  <ng-container *ngIf="sentiment">
+    <b>Sentiment Analysis:</b> {{sentiment.remark}}
+    <div class="pre-container">
+      <pre>{{ sentiment | json }}</pre>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="facts">
+    <b>Fact Checking:</b> {{facts.label}}
+    <div class="pre-container">
+      <pre>{{ facts | json }}</pre>
+    </div>
+  </ng-container>
+
+
+  <div *ngIf="loading" class="spinner-container">
+    <div class="spinner"></div>
+  </div>
+  <ng-container *ngIf="!loading && phraseMatch">
+    <b>Phrase Matching:</b> {{phraseMatch.trust_score}}
+    <div class="pre-container">
+      <pre>{{ phraseMatch.similar_phrases | json }}</pre>
+    </div>
+  </ng-container>
+
+
+
+</div>
