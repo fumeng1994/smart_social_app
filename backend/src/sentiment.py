@@ -29,13 +29,10 @@ def post():
     input_text = data["text"]
 
     lexicon_score = get_sentiment_lexicon(input_text)
-    # print(lexicon_score)
-
 
     return jsonify(
     {
         "text": input_text,
-        # "score": get_sentiment(input_text),
         "lexicon_score": lexicon_score,
         "remark": get_remark(lexicon_score)
     }

@@ -1,62 +1,115 @@
-<div style="text-align:center; margin-top:50px">
+<div class="container">
+  <header class="main-header">
+    <h1>Smart Social Analysis</h1>
+    <p class="subtitle">Leverage AI to analyze social media content for facts, sentiment, and more.</p>
+  </header>
 
-  <h1>Smart Social Analysis</h1>
+  <div class="card input-card">
+    <h2>1. Provide Content</h2>
 
-  <!-- <input type="file" (change)="onFileSelected($event)" /> -->
-  <br />
-  <br />
-  <div *ngIf="previewUrl">
-    <img [src]="previewUrl" alt="Uploaded image" width="200" />
-  </div>
-
-  <div>
-    <b>Enter text:</b><br /><br>
-    <textarea id="textAreaInput" rows="10" cols="100" [(ngModel)]="userText"
-      placeholder="Type your text here..."></textarea>
-    <br />
-    <br />
-    <button (click)="analyse()">Analyse</button>
-  </div>
-
-  <br />
-  <hr class="custom-line">
-
-  <div *ngIf="extracted">
-    <b>OCR text:</b>
-    <br />
-    <p>{{extracted.text}}</p>
-  </div>
-
-  <div *ngIf="prediction">
-    <b>Cifar10 Classification:</b> {{prediction.class}} ({{prediction.confidence | number:'1.2-2'}})
-    <p>Options: airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck</p>
-  </div>
-
-  <ng-container *ngIf="sentiment">
-    <b>Sentiment Analysis:</b> {{sentiment.remark}}
-    <div class="pre-container">
-      <pre>{{ sentiment | json }}</pre>
+    <div class="tab-nav">
+      <button class="tab-btn" [class.active]="activeTab === 'text'" (click)="activeTab = 'text'">
+        Enter Text
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'image'" (click)="activeTab = 'image'">
+        Upload Image
+      </button>
     </div>
-  </ng-container>
 
-  <ng-container *ngIf="facts">
-    <b>Fact Checking:</b> {{facts.label}}
-    <div class="pre-container">
-      <pre>{{ facts | json }}</pre>
+
+
+    <div class="tab-content">
+
+
+
+      <div *ngIf="activeTab === 'text'" class="tab-pane">
+        <div class="form-group text-input-group">
+          <label for="textAreaInput">Paste text here</label>
+          <textarea id="textAreaInput" rows="8" [(ngModel)]="userText"
+            placeholder="Paste or type text here..."></textarea>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'image'" class="tab-pane">
+        <div class="form-group">
+          <label for="fileUpload" class="btn btn-secondary">Upload Image</label>
+          <input id="fileUpload" type="file" (change)="onFileSelected($event)" />
+          <div class="image-preview">
+            <img *ngIf="previewUrl" [src]="previewUrl" alt="Uploaded image preview" />
+          </div>
+        </div>
+      </div>
+
     </div>
-  </ng-container>
 
 
-  <div *ngIf="loading" class="spinner-container">
-    <div class="spinner"></div>
+    <button class="btn btn-primary" (click)="analyse()" [disabled]="loading">
+      {{ loading ? 'Analyzing...' : 'Analyze Content' }}
+    </button>
   </div>
-  <ng-container *ngIf="!loading && phraseMatch">
-    <b>Phrase Matching:</b> {{phraseMatch.trust_score}}
-    <div class="pre-container">
-      <pre>{{ phraseMatch.similar_phrases | json }}</pre>
+
+  <div class="results-container">
+    <div *ngIf="loading" class="spinner-container">
+      <div class="spinner"></div>
+      <p>Processing data, please wait...</p>
     </div>
-  </ng-container>
+
+    <h2 *ngIf="totalScore">2. Analysis Results</h2>
 
 
+    <ng-container *ngIf="!loading">
 
+      <div class="results-grid">
+
+        <div *ngIf="error" class="card result-card result-card-full result-card-error">
+          <h3>Error</h3>
+          <ng-container *ngIf="error.status === 0; else otherError">
+            <p><strong>Status:</strong> 0</p>
+            <p><strong>Message:</strong> Connection Failed. Please check your internet connection.</p>
+          </ng-container>
+          <ng-template #otherError>
+            <p><strong>Status:</strong> {{error.status}}</p>
+            <p><strong>Message:</strong> {{error.statusText}}</p>
+          </ng-template>
+        </div>
+
+
+        <div *ngIf="totalScore" class="card result-card result-card-full">
+          <h3>Risk Score</h3>
+          <p><strong>Total Score:</strong> {{totalScore | number:'1.2-3'}}</p>
+        </div>
+
+        <div *ngIf="facts" class="card result-card">
+          <h3>Fact Checking</h3>
+          <p><strong>Label:</strong> {{facts.label}}</p>
+          <div class="pre-container">
+            <pre>{{ facts | json }}</pre>
+          </div>
+        </div>
+
+        <div *ngIf="sentiment" class="card result-card">
+          <h3>Sentiment Analysis</h3>
+          <p><strong>Remark:</strong> <span [ngClass]="sentiment.remark | lowercase">{{sentiment.remark}}</span></p>
+          <div class="pre-container">
+            <pre>{{ sentiment | json }}</pre>
+          </div>
+        </div>
+
+        <div *ngIf="phraseMatch" class="card result-card result-card-full">
+          <h3>Phrase Matching</h3>
+          <p><strong>Trust Score:</strong> {{phraseMatch.trust_score | number:'1.2-3'}}</p>
+          <div *ngFor="let phrase of phraseMatch.similar_phrases" class="pre-container">
+            <pre>{{ phrase | json }}</pre>
+          </div>
+        </div>
+
+        <div *ngIf="extracted" class="card result-card  result-card-full">
+          <h3>OCR Text</h3>
+          <p>{{extracted}}</p>
+        </div>
+
+
+      </div>
+    </ng-container>
+  </div>
 </div>

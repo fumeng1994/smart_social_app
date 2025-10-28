@@ -9,3 +9,4 @@ python-dotenv
 datasets==4.0.0
 tf-keras
 vaderSentiment
+google-cloud-vision

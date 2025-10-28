@@ -33,6 +33,12 @@ export class AppComponent {
   file: File | null = null;
   facts: any = null;
   phraseMatch: any = null;
+  scoreText: any = null;
+  totalScore: any = null;
+  error: any = null;
+
+
+  activeTab: 'text' | 'image' = 'text';
 
   constructor(private api: ApiService) { }
 
@@ -44,42 +50,54 @@ export class AppComponent {
       reader.onload = e => this.previewUrl = reader.result;
       reader.readAsDataURL(file);
     }
-
   }
-
 
   userText: string = ''; // bind input value here
 
   analyse() {
-    console.log(this.userText);
-
+    this.error = null;
+    this.totalScore = null;
+    this.facts = null;
+    this.sentiment = undefined;
+    this.phraseMatch = null;
     if (this.userText) {
-      this.api.sentiment(this.userText).subscribe(response => {
-        const { text, ...rest } = response;
-        this.sentiment = rest;
-        console.log(this.sentiment)
-      });
-      this.api.predictFact(this.userText).subscribe(response => {
-        const { statement, ...rest } = response;
-        this.facts = rest;
-        console.log(this.facts)
-      });
       this.loading = true;
-      this.api.phraseMatch(this.userText).subscribe(response => {
-        const { statement, ...rest } = response;
-        this.phraseMatch = rest;
-        console.log(this.phraseMatch)
-        this.loading = false;
+      this.api.scoreText(this.userText).subscribe({
+        next: response => {
+          this.onResponse(response);
+        }, error: (error) => {
+          this.onError(error);
+        }
       });
     }
+
     if (this.file) {
-      this.api.predictCifar10(this.file).subscribe(response => {
-        this.prediction = response;
-      });
-      this.api.extract(this.file).subscribe(response => {
-        this.extracted = response;
+      this.loading = true;
+      this.api.scoreImage(this.file).subscribe({
+        next: response => {
+          this.onResponse(response);
+        }, error: (error) => {
+          this.onError(error);
+        }
       });
     }
+  }
+
+  onResponse(response: any) {
+    const { fact_check, sentiment_score, phrase_matching, total_score, text } = response;
+    this.facts = fact_check;
+    this.sentiment = sentiment_score;
+    this.phraseMatch = phrase_matching;
+    this.totalScore = total_score;
+    this.extracted = text
+    console.log(response)
+    this.loading = false;
+  }
+
+  onError(error: any) {
+    console.error(error);
+    this.error = error;
+    this.loading = false;
   }
 
 }

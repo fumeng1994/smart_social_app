@@ -7,42 +7,29 @@ import { Observable } from 'rxjs';
 })
 export class ApiService {
   private API_URL = 'http://127.0.0.1:5000';
-  // private API_URL = 'https://221ade4b478e.ngrok-free.app';
+  // private API_URL = 'https://803e8fca0247.ngrok-free.app';
 
 
   constructor(private http: HttpClient) { }
 
-  predictCifar10(file: File): Observable<any> {
+  scoreText(text: string): Observable<any> {
+    const payload = { text: text };
+    return this.http.post(`${this.API_URL}/score/text`, payload, {
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  scoreImageLegacy(file: File): Observable<any> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post(`${this.API_URL}/predict/cifar10`, formData);
+    return this.http.post(`${this.API_URL}/score/image`, formData);
   }
 
-  extract(file: File): Observable<any> {
+
+  scoreImage(file: File): Observable<any> {
     const formData = new FormData();
-    formData.append('file', file);
-    return this.http.post(`${this.API_URL}/extract`, formData);
-  }
-
-  sentiment(text: string): Observable<any> {
-    const payload = { text: text };  // create a JSON object
-    return this.http.post(`${this.API_URL}/sentiment`, payload, {
-      headers: { 'Content-Type': 'application/json' } // tell backend it's JSON
-    });
-  }
-
-  predictFact(text: string): Observable<any> {
-    const payload = { text: text };  // create a JSON object
-    return this.http.post(`${this.API_URL}/predict/fact`, payload, {
-      headers: { 'Content-Type': 'application/json' } // tell backend it's JSON
-    });
-  }
-
-  phraseMatch(text: string): Observable<any> {
-    const payload = { text: text };  // create a JSON object
-    return this.http.post(`${this.API_URL}/phrase/match`, payload, {
-      headers: { 'Content-Type': 'application/json' } // tell backend it's JSON
-    });
+    formData.append('image', file, file.name);
+    return this.http.post(`${this.API_URL}/score/image`, formData);
   }
 
 

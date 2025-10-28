@@ -1,49 +1,326 @@
+/* --- Variables --- */
+$primary-color: #007bff;
+$primary-hover: #0056b3;
+$secondary-color: #6c757d;
+$secondary-hover: #545b62;
+$background-color: #f4f7f9;
+$card-background: #ffffff;
+$text-color: #333;
+$text-muted: #6c757d;
+$border-color: #dee2e6;
+$success-color: #28a745;
+$warning-color: #ffc107;
+$danger-color: #dc3545;
+
+$border-radius: 8px;
+$box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+$font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+/* --- Global & Container --- */
+:host {
+  display: block;
+  font-family: $font-family;
+  background-color: $background-color;
+  color: $text-color;
+  padding: 2rem 1rem;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.main-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+
+  h1 {
+    font-size: 2.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: $text-muted;
+  }
+}
+
+/* --- Cards --- */
+.card {
+  background-color: $card-background;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  padding: 1.5rem 2rem;
+  margin-bottom: 2rem;
+
+  h2 {
+    font-size: 1.5rem;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid $border-color;
+    padding-bottom: 1rem;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: $primary-color;
+  }
+}
+
+/* --- Input Section --- */
+.input-card .input-options {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+
+  // Stack inputs on smaller screens
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.input-card .separator {
+  display: flex;
+  align-items: center;
+  color: $text-muted;
+  font-weight: 600;
+
+  // Vertical separator on large screens
+  @media (min-width: 769px) {
+    flex-direction: column;
+    height: 150px; // Adjust based on textarea height
+    justify-content: center;
+  }
+}
+
+.form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Form Elements --- */
+label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+input[type="file"] {
+  display: none; // Hide the default ugly file input
+}
+
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+  min-height: 120px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus {
+    outline: none;
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.2);
+  }
+}
+
+.image-preview {
+  margin-top: 1rem;
+  min-height: 200px;
+
+  img {
+    max-width: 100%;
+    height: auto;
+    max-height: 200px;
+    border-radius: $border-radius;
+    border: 1px solid $border-color;
+  }
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  border: none;
+  border-radius: $border-radius;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+.btn-primary {
+  background-color: $primary-color;
+  color: white;
+  width: 100%;
+
+  &:hover:not(:disabled) {
+    background-color: $primary-hover;
+  }
+}
+
+.btn-secondary {
+  background-color: $secondary-color;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background-color: $secondary-hover;
+  }
+}
+
+/* --- Results Section --- */
+.results-container h2 {
+  text-align: center;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: 1.5rem;
+}
+
+.result-card-full {
+  grid-column: 1 / -1; // Make this card span the full width
+}
+
+.result-card-error {
+  border-color: #e53935;
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.result-card-error h3 {
+  color: #e53935;
+}
+
+.extracted-text {
+  font-style: italic;
+  color: #555;
+  background-color: #f8f9fa;
+  padding: 1rem;
+  border-radius: $border-radius;
+  border-left: 4px solid $primary-color;
+}
 
 .pre-container {
-  display: flex;           /* use flexbox to center the pre */
-  justify-content: center; /* horizontal centering */
-//   margin-top: 20px;        /* optional spacing */
+  background-color: #2d2d2d;
+  color: #f8f8f2;
+  border-radius: $border-radius;
+  padding: 1rem;
+  margin-top: 1rem;
+
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.9rem;
+  }
 }
 
-.pre-container pre {
-  text-align: left;        /* left-align the text inside pre */
-//   background-color: #f5f5f5;
-//   padding: 10px;
-//   border-radius: 5px;
-  overflow-x: auto;        /* horizontal scroll if too long */
+// Classes for sentiment remark coloring
+.positive {
+  color: $success-color;
+  font-weight: bold;
 }
 
-.spinner-overlay {
-  position: fixed; /* Or 'absolute' if you want it inside a container */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999; /* Ensures it's on top of other content */
+.neutral {
+  color: $warning-color;
+  font-weight: bold;
 }
 
+.negative {
+  color: $danger-color;
+  font-weight: bold;
+}
+
+/* --- Spinner --- */
 .spinner-container {
-  display: flex;
-  justify-content: center; /* This horizontally centers the spinner */
-  padding: 40px 0; /* Adds some vertical space so it's not cramped */
+  text-align: center;
+  padding: 3rem 1rem;
+  color: $text-muted;
 }
 
-/* The actual spinner element */
 .spinner {
   width: 50px;
   height: 50px;
-  border: 5px solid #f3f3f3; /* Light grey border */
-  border-top: 5px solid #3498db; /* Blue color for the spinning part */
+  border: 5px solid rgba($primary-color, 0.2);
+  border-top-color: $primary-color;
   border-radius: 50%;
-  animation: spin 1s linear infinite; /* Animation definition */
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
 }
 
-/* Keyframes for the spinning animation */
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+
+
+
+
+/* Tab Navigation Container */
+.tab-nav {
+  display: flex;
+  /* This must be flex */
+  border-bottom: 2px solid #e0e0e0;
+  margin-bottom: 1.5rem;
+}
+
+/* Individual Tab Button */
+.tab-btn {
+  /* --- ADD THESE TWO LINES --- */
+  flex-grow: 1;
+  /* Makes the buttons expand to fill available space */
+  text-align: center;
+  /* Centers the text inside the wider button */
+
+  /* --- Existing styles below --- */
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  padding: 10px 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #757575;
+  /* Inactive tab color */
+
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+/* Active Tab Button Styling (no change) */
+.tab-btn.active {
+  color: #007bff;
+  font-weight: 600;
+  border-bottom-color: #007bff;
+}
+
+/* Hover Styling (no change) */
+.tab-btn:hover:not(.active) {
+  background-color: #f5f5f5;
 }

@@ -6,14 +6,13 @@ from flask import request, jsonify
 import json
 import os
 
-
 print(" *** START LOAD: phrase_matching.py *** ")
 
-window_sizes=[2, 3, 4, 5]
-threshold=0.50
+window_sizes = [2, 3, 4, 5]
+threshold = 0.50
 print("Loading sentence-transformer model...")
 
-local_model_path =  os.getenv("PROJECT_ROOT") + "/backend/model/all-mpnet-base-v2"
+local_model_path = os.getenv("PROJECT_ROOT") + "/backend/model/all-mpnet-base-v2"
 MODEL = SentenceTransformer(local_model_path)
 
 print("Model loaded.")
@@ -54,56 +53,81 @@ KNOWN_DUBIOUS_TERMS = [
     'No Added'
 ]
 
+# Pre-encode the known terms (as you already do, which is good)
+DUBIOUS_EMBEDDINGS = MODEL.encode(KNOWN_DUBIOUS_TERMS)
+
 
 def find_similar_phrases_in_text(text, legitimacy=True, debug=False):
     """
-    Finds phrases in a text semantically similar to a known list using a sliding window.
+    Finds phrases in a text semantically similar to a known list using
+    a sliding window and efficient BATCH processing.
     """
     words = text.lower().split()
     found_matches = []
 
-    dubious_embeddings = MODEL.encode(KNOWN_DUBIOUS_TERMS)
-
+    # 1. Generate all candidate phrases and their metadata first
+    candidate_phrases = []
     for window_size in window_sizes:
         if len(words) < window_size:
             continue
-
         for i in range(len(words) - window_size + 1):
-            current_phrase = " ".join(words[i:i+window_size])
-            current_embedding = MODEL.encode([current_phrase])
-            similarity_scores = cosine_similarity(current_embedding, dubious_embeddings)
+            current_phrase = " ".join(words[i:i + window_size])
+            candidate_phrases.append({
+                "text_phrase": current_phrase,
+                "start_index": i
+            })
 
-            max_score = np.max(similarity_scores)
-            if max_score > threshold :
+    if not candidate_phrases:
+        return []
 
-                if debug:
-                    print("[DEBUG]" , current_phrase, "---", is_sentence_legitimate(current_phrase))
-                if legitimacy is True:
-                    if is_sentence_legitimate(current_phrase):
-                        continue
-                matched_index = np.argmax(similarity_scores)
-                match_data = {
-                    "text_phrase": current_phrase,
-                    "similar_to": KNOWN_DUBIOUS_TERMS[matched_index],
-                    "score": float(max_score),
-                    "start_index": i
-                }
-                found_matches.append(match_data)
+    # 2. Encode all candidate phrases in a single batch
+    phrases_to_encode = [item['text_phrase'] for item in candidate_phrases]
+    if debug:
+        print(f"[DEBUG] Encoding {len(phrases_to_encode)} phrases in one batch...")
+
+    all_embeddings = MODEL.encode(phrases_to_encode)
+
+    # 3. Compute cosine similarity for all at once
+    # This creates a matrix of [num_candidates x num_dubious_terms]
+    similarity_matrix = cosine_similarity(all_embeddings, DUBIOUS_EMBEDDINGS)
+
+    # 4. Process the results matrix
+    for i, scores in enumerate(similarity_matrix):
+        max_score = np.max(scores)
+
+        if max_score > threshold:
+            current_phrase = candidate_phrases[i]["text_phrase"]
+
+            if debug:
+                print("[DEBUG]", current_phrase, "---", is_sentence_legitimate(current_phrase))
+
+            if legitimacy:
+                if is_sentence_legitimate(current_phrase):
+                    continue
+
+            matched_index = np.argmax(scores)
+            match_data = {
+                "text_phrase": current_phrase,
+                "similar_to": KNOWN_DUBIOUS_TERMS[matched_index],
+                "score": float(max_score),
+                "start_index": candidate_phrases[i]["start_index"]
+            }
+            found_matches.append(match_data)
 
     if not found_matches:
         return []
 
-    # Sort by score in descending order
+    # Sort by score in descending order (same as your original logic)
     found_matches.sort(key=lambda x: x['score'], reverse=True)
 
     final_matches = []
     seen_similar_to = set()
-    for match in found_matches :
+    for match in found_matches:
         if match['similar_to'] not in seen_similar_to:
             final_matches.append(match)
             seen_similar_to.add(match['similar_to'])
 
-    # Sort by start index for consistent output
+    # Sort by start index for consistent output (same as your original logic)
     final_matches.sort(key=lambda x: x['start_index'])
 
     return final_matches
@@ -130,7 +154,7 @@ def is_sentence_legitimate(sentence):
 
 
 def find_similar_phrases_in_text_and_print(statement, legitimacy=True, debug=False):
-    similar_phrases = find_similar_phrases_in_text(statement,legitimacy,debug)
+    similar_phrases = find_similar_phrases_in_text(statement, legitimacy, debug)
     print(f"\n📄 Statement: {statement}")
     if similar_phrases:
         print(f"✅ Found {len(similar_phrases)} similar phrase:")
@@ -155,6 +179,7 @@ def calculate_trust_score(text, matches, penalty_multiplier=5):
 
     return trust_score
 
+
 def find_similar_phrases_in_text_and_json(statement, legitimacy=True, debug=False):
     similar_phrases = find_similar_phrases_in_text(statement, legitimacy, debug)
     trust_score = calculate_trust_score(statement, similar_phrases)
@@ -163,8 +188,7 @@ def find_similar_phrases_in_text_and_json(statement, legitimacy=True, debug=Fals
         "trust_score": round(trust_score, 4),
         "similar_phrases": similar_phrases
     }
-    return json.dumps(result, indent=4)
-
+    return result
 
 
 # test
@@ -177,10 +201,11 @@ find_similar_phrases_in_text_and_print(sample_paragraph, legitimacy=True, debug=
 
 print(" *** COMPLETE LOAD: phrase_matching.py *** ")
 
+
 def post():
     data = request.get_json()
     if not data or "text" not in data:
         return jsonify({"error": "No text provided"}), 400
     input_text = data["text"]
     result = find_similar_phrases_in_text_and_json(input_text, legitimacy=True)
-    return result, 200
+    return json.dumps(result, indent=4), 200

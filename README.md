@@ -1,4 +1,4 @@
-## flask_n_angular_1
+## Smart Social App
 
 # Backend (install)
 
@@ -7,6 +7,8 @@
 3) python -m venv .venv (create virtual environment)
 4) .venv\Scripts\activate.bat
 5) pip install -r requirements.txt
+6) open backend/.env and rename PROJECT_ROOT
+7) save your google-vision-api.json key in backend/
 
 # Backend (run)
 
@@ -27,7 +29,8 @@
 2) npm start
 3) http://localhost:4201/ 
 
-# [OPTIONAL] DEPLOYMENT: Run Backend on PC & frontend on Vercel
+
+# [OPTIONAL] DEPLOYMENT: Run Backend on PC & frontend on Vercel 
 
 1) (cmd) C:\git\adnavem\flask_n_angular_1\backend> python3 main.py
 1) (cmd) ngrok http 5000
