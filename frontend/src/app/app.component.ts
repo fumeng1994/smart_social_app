@@ -37,6 +37,9 @@ export class AppComponent {
   totalScore: any = null;
   error: any = null;
 
+
+  activeTab: 'text' | 'image' = 'text';
+
   constructor(private api: ApiService) { }
 
   onFileSelected(event: any) {
@@ -52,40 +55,49 @@ export class AppComponent {
   userText: string = ''; // bind input value here
 
   analyse() {
-    // console.log(this.userText);
-
     this.error = null;
     this.totalScore = null;
     this.facts = null;
     this.sentiment = undefined;
     this.phraseMatch = null;
-
     if (this.userText) {
       this.loading = true;
       this.api.scoreText(this.userText).subscribe({
         next: response => {
-          const { fact_check, sentiment_score, phrase_matching, total_score } = response;
-          this.facts = fact_check;
-          this.sentiment = sentiment_score;
-          this.phraseMatch = phrase_matching;
-          this.totalScore = total_score;
-          console.log(response)
-          this.loading = false;
+          this.onResponse(response);
         }, error: (error) => {
-          console.error(error);
-          this.error = error;
-          // if (error.status === 0) {
-          //   this.error = error;
-          //   console.log(this.errorMessage);
-          // } else {
-          //   // For all other errors (404, 500, etc.), use the server's message
-          //   this.error = error.error?.message || error.message;
-          //   console.log(this.errorMessage);
-          // }
-          this.loading = false;
+          this.onError(error);
         }
       });
     }
+
+    if (this.file) {
+      this.loading = true;
+      this.api.scoreImage(this.file).subscribe({
+        next: response => {
+          this.onResponse(response);
+        }, error: (error) => {
+          this.onError(error);
+        }
+      });
+    }
+  }
+
+  onResponse(response: any) {
+    const { fact_check, sentiment_score, phrase_matching, total_score, text } = response;
+    this.facts = fact_check;
+    this.sentiment = sentiment_score;
+    this.phraseMatch = phrase_matching;
+    this.totalScore = total_score;
+    this.extracted = text
+    console.log(response)
+    this.loading = false;
+  }
+
+  onError(error: any) {
+    console.error(error);
+    this.error = error;
+    this.loading = false;
   }
 
 }

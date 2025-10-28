@@ -134,6 +134,7 @@ textarea {
 
 .image-preview {
   margin-top: 1rem;
+  min-height: 200px;
 
   img {
     max-width: 100%;
@@ -194,7 +195,7 @@ textarea {
 
 .results-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
   gap: 1.5rem;
 }
 
@@ -274,4 +275,52 @@ textarea {
   to {
     transform: rotate(360deg);
   }
+}
+
+
+
+
+
+
+/* Tab Navigation Container */
+.tab-nav {
+  display: flex;
+  /* This must be flex */
+  border-bottom: 2px solid #e0e0e0;
+  margin-bottom: 1.5rem;
+}
+
+/* Individual Tab Button */
+.tab-btn {
+  /* --- ADD THESE TWO LINES --- */
+  flex-grow: 1;
+  /* Makes the buttons expand to fill available space */
+  text-align: center;
+  /* Centers the text inside the wider button */
+
+  /* --- Existing styles below --- */
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  padding: 10px 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #757575;
+  /* Inactive tab color */
+
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+/* Active Tab Button Styling (no change) */
+.tab-btn.active {
+  color: #007bff;
+  font-weight: 600;
+  border-bottom-color: #007bff;
+}
+
+/* Hover Styling (no change) */
+.tab-btn:hover:not(.active) {
+  background-color: #f5f5f5;
 }

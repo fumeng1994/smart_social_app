@@ -7,3 +7,4 @@ __pycache__/
 /frontend/.vscode/*
 /frontend/package-lock.json
 /.idea
+/frontend/dist/

@@ -9,7 +9,6 @@ def predict_fact(statement_to_classify: str):
     predicted_label = result[0]['label']
     confidence_score = result[0]['score']
     response = {
-        "statement": statement_to_classify,
         "label": True if predicted_label.lower() == "true" else False,
         "confidence": confidence_score
     }

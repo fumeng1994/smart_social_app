@@ -28,8 +28,6 @@
 2) npm start
 3) http://localhost:4201/ 
 
-# [OPTIONAL] DEPLOYMENT: Installation
-
 
 # [OPTIONAL] DEPLOYMENT: Run Backend on PC & frontend on Vercel 
 

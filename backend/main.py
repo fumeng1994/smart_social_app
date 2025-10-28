@@ -8,16 +8,19 @@ if not PROJECT_ROOT:
 
 from flask import Flask
 from flask_cors import CORS
-from src import score_text
+from src import score
 
 app = Flask(__name__)
 CORS(app)
 
+@app.route("/score/image", methods=["POST"])
+def score_image_post():
+    return score.post_image()
 
 
 @app.route("/score/text", methods=["POST"])
 def score_text_post():
-    return score_text.post()
+    return score.post_text()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
