@@ -33,6 +33,9 @@ export class AppComponent {
   file: File | null = null;
   facts: any = null;
   phraseMatch: any = null;
+  scoreText: any = null;
+  totalScore: any = null;
+  error: any = null;
 
   constructor(private api: ApiService) { }
 
@@ -44,40 +47,43 @@ export class AppComponent {
       reader.onload = e => this.previewUrl = reader.result;
       reader.readAsDataURL(file);
     }
-
   }
-
 
   userText: string = ''; // bind input value here
 
   analyse() {
-    console.log(this.userText);
+    // console.log(this.userText);
+
+    this.error = null;
+    this.totalScore = null;
+    this.facts = null;
+    this.sentiment = undefined;
+    this.phraseMatch = null;
 
     if (this.userText) {
-      this.api.sentiment(this.userText).subscribe(response => {
-        const { text, ...rest } = response;
-        this.sentiment = rest;
-        console.log(this.sentiment)
-      });
-      this.api.predictFact(this.userText).subscribe(response => {
-        const { statement, ...rest } = response;
-        this.facts = rest;
-        console.log(this.facts)
-      });
       this.loading = true;
-      this.api.phraseMatch(this.userText).subscribe(response => {
-        const { statement, ...rest } = response;
-        this.phraseMatch = rest;
-        console.log(this.phraseMatch)
-        this.loading = false;
-      });
-    }
-    if (this.file) {
-      this.api.predictCifar10(this.file).subscribe(response => {
-        this.prediction = response;
-      });
-      this.api.extract(this.file).subscribe(response => {
-        this.extracted = response;
+      this.api.scoreText(this.userText).subscribe({
+        next: response => {
+          const { fact_check, sentiment_score, phrase_matching, total_score } = response;
+          this.facts = fact_check;
+          this.sentiment = sentiment_score;
+          this.phraseMatch = phrase_matching;
+          this.totalScore = total_score;
+          console.log(response)
+          this.loading = false;
+        }, error: (error) => {
+          console.error(error);
+          this.error = error;
+          // if (error.status === 0) {
+          //   this.error = error;
+          //   console.log(this.errorMessage);
+          // } else {
+          //   // For all other errors (404, 500, etc.), use the server's message
+          //   this.error = error.error?.message || error.message;
+          //   console.log(this.errorMessage);
+          // }
+          this.loading = false;
+        }
       });
     }
   }

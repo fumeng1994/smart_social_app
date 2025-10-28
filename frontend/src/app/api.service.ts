@@ -45,5 +45,12 @@ export class ApiService {
     });
   }
 
+  scoreText(text: string): Observable<any> {
+    const payload = { text: text };  // create a JSON object
+    return this.http.post(`${this.API_URL}/score/text`, payload, {
+      headers: { 'Content-Type': 'application/json' } // tell backend it's JSON
+    });
+  }
+
 
 }

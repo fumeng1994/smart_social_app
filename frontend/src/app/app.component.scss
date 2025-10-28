@@ -134,6 +134,7 @@ textarea {
 
 .image-preview {
   margin-top: 1rem;
+
   img {
     max-width: 100%;
     height: auto;
@@ -169,13 +170,19 @@ textarea {
   background-color: $primary-color;
   color: white;
   width: 100%;
-  &:hover:not(:disabled) { background-color: $primary-hover; }
+
+  &:hover:not(:disabled) {
+    background-color: $primary-hover;
+  }
 }
 
 .btn-secondary {
   background-color: $secondary-color;
   color: white;
-  &:hover:not(:disabled) { background-color: $secondary-hover; }
+
+  &:hover:not(:disabled) {
+    background-color: $secondary-hover;
+  }
 }
 
 /* --- Results Section --- */
@@ -195,6 +202,16 @@ textarea {
   grid-column: 1 / -1; // Make this card span the full width
 }
 
+.result-card-error {
+  border-color: #e53935;
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.result-card-error h3 {
+  color: #e53935;
+}
+
 .extracted-text {
   font-style: italic;
   color: #555;
@@ -210,6 +227,7 @@ textarea {
   border-radius: $border-radius;
   padding: 1rem;
   margin-top: 1rem;
+
   pre {
     margin: 0;
     white-space: pre-wrap;
@@ -220,9 +238,20 @@ textarea {
 }
 
 // Classes for sentiment remark coloring
-.positive { color: $success-color; font-weight: bold; }
-.neutral { color: $warning-color; font-weight: bold; }
-.negative { color: $danger-color; font-weight: bold; }
+.positive {
+  color: $success-color;
+  font-weight: bold;
+}
+
+.neutral {
+  color: $warning-color;
+  font-weight: bold;
+}
+
+.negative {
+  color: $danger-color;
+  font-weight: bold;
+}
 
 /* --- Spinner --- */
 .spinner-container {
@@ -242,5 +271,7 @@ textarea {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

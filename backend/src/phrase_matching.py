@@ -163,9 +163,7 @@ def find_similar_phrases_in_text_and_json(statement, legitimacy=True, debug=Fals
         "trust_score": round(trust_score, 4),
         "similar_phrases": similar_phrases
     }
-    return json.dumps(result, indent=4)
-
-
+    return result
 
 # test
 sample_paragraph = """
@@ -183,4 +181,4 @@ def post():
         return jsonify({"error": "No text provided"}), 400
     input_text = data["text"]
     result = find_similar_phrases_in_text_and_json(input_text, legitimacy=True)
-    return result, 200
+    return json.dumps(result, indent=4), 200

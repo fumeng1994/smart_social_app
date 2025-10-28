@@ -8,22 +8,16 @@ if not PROJECT_ROOT:
 
 from flask import Flask
 from flask_cors import CORS
-from src import fact_check, phrase_matching, sentiment
+from src import score_text
 
 app = Flask(__name__)
-CORS(app)  # allow Angular frontend to call API
+CORS(app)
 
-@app.route("/sentiment", methods=["POST"])
-def sentiment_post():
-    return sentiment.post()
 
-@app.route("/predict/fact", methods=["POST"])
-def predict_fact_post():
-    return fact_check.post()
 
-@app.route("/phrase/match", methods=["POST"])
-def phrase_matching_post():
-    return phrase_matching.post()
+@app.route("/score/text", methods=["POST"])
+def score_text_post():
+    return score_text.post()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
