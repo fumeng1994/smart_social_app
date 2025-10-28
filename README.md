@@ -8,6 +8,7 @@
 4) .venv\Scripts\activate.bat
 5) pip install -r requirements.txt
 6) open backend/.env and rename PROJECT_ROOT
+7) save your google-vision-api.json key in backend/
 
 # Backend (run)
 
